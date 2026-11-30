@@ -86,5 +86,5 @@ echo "Creating custom human genome files"
 mkdir -p slamseq
 "${genomes_path}"/slamdunk-bed.sh --quiet --output slamseq/hg38-slamdunk.bed hg38.gtf
 
-"${genomes_path}"/active-transcripts-fasta.sh --quiet hg38.fa hg38.gtf
+"${genomes_path}"/active-transcripts.sh --quiet hg38.fa hg38.gtf
 samtools faidx hg38-active-transcripts.fa

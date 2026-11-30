@@ -3,7 +3,7 @@
 #SBATCH --time=03:00:00
 #SBATCH --cpus-per-task=1
 #SBATCH --mem=1G
-#SBATCH --output=active-transcripts-fasta-%A.out
+#SBATCH --output=active-transcripts-%A.out
 
 set -euo pipefail
 

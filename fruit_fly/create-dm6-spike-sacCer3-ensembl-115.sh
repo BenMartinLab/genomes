@@ -96,5 +96,5 @@ rm slamseq/dm6-slamdunk-tmp.bed
 rm slamseq/sacCer3-slamdunk-tmp.bed
 rm slamseq/sacCer3-slamdunk-slop.bed
 
-"${genomes_path}"/active-transcripts-fasta.sh --quiet dm6-spike-sacCer3.fa dm6-spike-sacCer3.gtf
+"${genomes_path}"/active-transcripts.sh --quiet dm6-spike-sacCer3.fa dm6-spike-sacCer3.gtf
 samtools faidx dm6-spike-sacCer3-active-transcripts.fa

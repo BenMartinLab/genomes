@@ -84,5 +84,5 @@ echo "Creating custom fruit fly genome files"
 mkdir -p slamseq
 "${genomes_path}"/slamdunk-bed.sh --quiet --output slamseq/dm6-slamdunk.bed dm6.gtf
 
-"${genomes_path}"/active-transcripts-fasta.sh --quiet dm6.fa dm6.gtf
+"${genomes_path}"/active-transcripts.sh --quiet dm6.fa dm6.gtf
 samtools faidx dm6-active-transcripts.fa

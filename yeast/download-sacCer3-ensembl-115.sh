@@ -92,5 +92,5 @@ bedtools slop -s -l 0 -r 250 \
     > slamseq/sacCer3-slamdunk.bed
 rm slamseq/sacCer3-slamdunk-tmp.bed
 
-"${genomes_path}"/active-transcripts-fasta.sh --quiet sacCer3.fa sacCer3.gtf
+"${genomes_path}"/active-transcripts.sh --quiet sacCer3.fa sacCer3.gtf
 samtools faidx sacCer3-active-transcripts.fa

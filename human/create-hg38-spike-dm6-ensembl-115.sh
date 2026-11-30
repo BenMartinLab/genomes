@@ -86,5 +86,5 @@ echo "Creating custom human genome files with fruit fly spike-in"
 mkdir -p slamseq
 "${genomes_path}"/slamdunk-bed.sh --quiet --output slamseq/hg38-spike-dm6-slamdunk.bed hg38-spike-dm6.gtf
 
-"${genomes_path}"/active-transcripts-fasta.sh --quiet hg38-spike-dm6.fa hg38-spike-dm6.gtf
+"${genomes_path}"/active-transcripts.sh --quiet hg38-spike-dm6.fa hg38-spike-dm6.gtf
 samtools faidx hg38-spike-dm6-active-transcripts.fa
