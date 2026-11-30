@@ -81,6 +81,8 @@ rm dm6.gtf.bak
 # Custom genome files
 ###############################################################################
 
+echo "Creating custom mouse genome files with fruit fly spike-in"
+
 mkdir -p slamseq
 "${genomes_path}"/slamdunk-bed.sh --quiet --output slamseq/mm10-spike-dm6-slamdunk.bed mm10-spike-dm6.gtf
 

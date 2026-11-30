@@ -71,6 +71,8 @@ rm dm6.gtf.bak
 # Custom genome files
 ###############################################################################
 
+echo "Creating custom human genome files optimized for ribosomal DNA with fruit fly spike-in"
+
 mkdir -p slamseq
 "${genomes_path}"/slamdunk-bed.sh --quiet --output slamseq/hg38-spike-dm6-slamdunk.bed hg38-spike-dm6.gtf
 

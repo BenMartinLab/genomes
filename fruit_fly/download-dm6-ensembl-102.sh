@@ -83,6 +83,8 @@ rm chromAlias.txt.bak
 # Custom genome files
 ###############################################################################
 
+echo "Creating custom fruit fly genome files"
+
 mkdir -p slamseq
 "${genomes_path}"/slamdunk-bed.sh --quiet --output slamseq/dm6-slamdunk.bed dm6.gtf
 

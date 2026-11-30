@@ -81,6 +81,8 @@ rm chromAlias.txt
 # Custom genome files
 ###############################################################################
 
+echo "Creating custom mouse genome files"
+
 mkdir -p slamseq
 "${genomes_path}"/slamdunk-bed.sh --quiet --output slamseq/mm10-slamdunk.bed mm10.gtf
 

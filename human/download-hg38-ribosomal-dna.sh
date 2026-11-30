@@ -91,6 +91,8 @@ rm chromAlias.txt
 # Custom genome files
 ###############################################################################
 
+echo "Creating custom human genome files optimized for ribosomal DNA"
+
 mkdir -p slamseq
 "${genomes_path}"/slamdunk-bed.sh --quiet --output slamseq/hg38-slamdunk.bed hg38.gtf
 

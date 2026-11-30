@@ -82,6 +82,8 @@ rm sacCer3.gtf.bak
 # Custom genome files
 ###############################################################################
 
+echo "Creating custom fruit fly genome files with yeast spike-in"
+
 mkdir -p slamseq
 "${genomes_path}"/slamdunk-bed.sh --quiet --output slamseq/dm6-slamdunk-tmp.bed dm6.gtf
 "${genomes_path}"/slamdunk-bed.sh --quiet --output slamseq/sacCer3-slamdunk-tmp.bed sacCer3.gtf
