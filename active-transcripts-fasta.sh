@@ -24,20 +24,22 @@ script_name="$(basename "$script_path")"
 
 show_help() {
     cat << END_OF_HELP
-Usage: $script_name [options] -- [extra args passed to gffread]
+Usage: $script_name [options] FASTA GTF
+
+Arguments:
+  FASTA           FILE       FASTA file of genome (required)
+  GTF             FILE       GTF file (required)
 
 Options:
-  -f, --fasta     FILE       FASTA file of genome (required)
-  -g, --gtf       FILE       GTF file (required)
+  -f, --fasta     FILE       FASTA output with spliced exons for each transcript (default: \${FASTA}-active-transcripts.fa)
+  -g, --gtf       FILE       GTF output containing active transcripts (default: \${GTF}-active-transcripts.gtf)
   -d, --dry-run              Print commands but do not execute
   -q, --quiet                Don't show messages
   -h, --help                 Show this help
 
-Everything after '--' or any unknown option is passed directly to gffread.
-
 Example:
-  sbatch $script_name --fasta hg38.fa --gtf hg38.gtf -w hg38-active-transcripts.gtf
-  $script_name --fasta hg38.fa --gtf hg38.gtf -w hg38-active-transcripts.gtf
+  sbatch $script_name -g hg38-active-transcripts.gtf -f hg38-active-transcripts.fa hg38.fa hg38.gtf
+  $script_name -g hg38-active-transcripts.gtf -f hg38-active-transcripts.fa hg38.fa hg38.gtf
 
 END_OF_HELP
 }
@@ -58,19 +60,19 @@ extra_parameters=()
 while [[ $# -gt 0 ]]; do
     case "$1" in
         -f|--fasta)
-            fasta="$2"
+            fasta_output="$2"
             shift 2
             ;;
         --fasta=*)
-            fasta="${1#--fasta=}"
+            fasta_output="${1#--fasta=}"
             shift
             ;;
         -g|--gtf)
-            gtf="$2"
+            gtf_output="$2"
             shift 2
             ;;
         --gtf=*)
-            gtf="${1#--gtf=}"
+            gtf_output="${1#--gtf=}"
             shift
             ;;
         -d|--dry-run)
@@ -102,6 +104,22 @@ done
 # Validate arguments
 ###############################################################################
 
+if [[ "${#extra_parameters[@]}" -lt 1 ]]; then
+    echo "Error: FASTA file argument is required." >&2
+    exit 1
+fi
+if [[ "${#extra_parameters[@]}" -lt 2 ]]; then
+    echo "Error: GTF file argument is required." >&2
+    exit 1
+fi
+fasta_index="${#extra_parameters[@]}"
+fasta_index=$((fasta_index - 2))
+fasta="${extra_parameters[fasta_index]}"
+gtf_index="${#extra_parameters[@]}"
+gtf_index=$((gtf_index - 1))
+gtf="${extra_parameters[gtf_index]}"
+unset 'extra_parameters[-1]'
+unset 'extra_parameters[-1]'
 if [[ ! -f "${fasta:-}" ]]; then
     echo "Error: FASTA '${fasta:-}' does not exist." >&2
     exit 1
@@ -109,6 +127,17 @@ fi
 if [[ ! -f "${gtf:-}" ]]; then
     echo "Error: GTF '${gtf:-}' does not exist." >&2
     exit 1
+fi
+
+###############################################################################
+# Default outputs
+###############################################################################
+
+if [[ -z "${fasta_output:-}" ]]; then
+    fasta_output="${fasta%.*}-active-transcripts.fa"
+fi
+if [[ -z "${gtf_output:-}" ]]; then
+    gtf_output="${gtf%.*}-active-transcripts.gtf"
 fi
 
 ###############################################################################
@@ -136,10 +165,12 @@ END_OF_SLURM_LOG
     cat << END_OF_PARAMETER_LOG
 ------------------------------------------------------------
 
-FASTA:       $fasta
-GTF:         $gtf
-Dry-run:     $dry_run
-Quiet:       $quiet
+FASTA:        $fasta
+GTF:          $gtf
+FASTA output: $fasta_output
+GTF output:   $gtf_output
+Dry-run:      $dry_run
+Quiet:        $quiet
 
 
 END_OF_PARAMETER_LOG
@@ -171,7 +202,9 @@ cmd1=(
 cmd2=(
     gffread
     -g "$fasta"
+    -w "$fasta_output"
     "${extra_parameters[@]}"
+    "$gtf_output"
 )
 
 ###############################################################################
@@ -179,9 +212,10 @@ cmd2=(
 ###############################################################################
 
 if [[ "$dry_run" == true ]] || [[ "${quiet:-}" == "false" ]]; then
-  echo "Command:"
+  echo "Commands:"
   printf " %q " "${cmd1[@]}"
-  printf " | "
+  printf " > "
+  printf " %q " "$gtf_output"
   printf " %q " "${cmd2[@]}"
   echo
   echo
@@ -192,4 +226,5 @@ if [[ "$dry_run" == true ]]; then
     exit 0
 fi
 
-"${cmd1[@]}" | "${cmd2[@]}"
+"${cmd1[@]}" > "$gtf_output"
+"${cmd2[@]}"
