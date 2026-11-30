@@ -82,7 +82,7 @@ rm chromAlias.txt
 ###############################################################################
 
 mkdir -p slamseq
-"${genomes_path}"/slamdunk-bed.sh --quiet --gtf mm10.gtf --output slamseq/mm10-slamdunk.bed
+"${genomes_path}"/slamdunk-bed.sh --quiet --output slamseq/mm10-slamdunk.bed mm10.gtf
 
 "${genomes_path}"/active-transcripts-fasta.sh --quiet mm10.fa mm10.gtf
 samtools faidx mm10-active-transcripts.fa

@@ -24,11 +24,15 @@ script_name="$(basename "$script_path")"
 
 show_help() {
     cat << END_OF_HELP
-Usage: $script_name [options]
+Creates BED file to use with SlamDunk.
+
+Usage: $script_name [options] GTF
+
+Arguments:
+  GTF             FILE       GTF file (required)
 
 Options:
-  -g, --gtf       FILE       GTF file (required)
-  -o, --output    FILE       Output file (required)
+  -o, --output    FILE       Output file (default: \${GTF}-transcripts.bed)
   -d, --dry-run              Print commands but do not execute
   -q, --quiet                Don't show messages
   -h, --help                 Show this help
@@ -100,13 +104,23 @@ done
 # Validate arguments
 ###############################################################################
 
+if [[ "${#extra_parameters[@]}" -lt 1 ]]; then
+    echo "Error: GTF file argument is required." >&2
+    exit 1
+fi
+gtf="${extra_parameters[-1]}"
+unset 'extra_parameters[-1]'
 if [[ ! -f "${gtf:-}" ]]; then
     echo "Error: GTF '${gtf:-}' does not exist." >&2
     exit 1
 fi
+
+###############################################################################
+# Default output
+###############################################################################
+
 if [[ -z "${output:-}" ]]; then
-    echo "Error: Output file is required." >&2
-    exit 1
+    output="${gtf%.*}-transcripts.bed"
 fi
 
 ###############################################################################

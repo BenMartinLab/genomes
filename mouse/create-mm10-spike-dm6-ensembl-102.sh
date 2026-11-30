@@ -82,7 +82,7 @@ rm dm6.gtf.bak
 ###############################################################################
 
 mkdir -p slamseq
-"${genomes_path}"/slamdunk-bed.sh --quiet --gtf mm10-spike-dm6.gtf --output slamseq/mm10-spike-dm6-slamdunk.bed
+"${genomes_path}"/slamdunk-bed.sh --quiet --output slamseq/mm10-spike-dm6-slamdunk.bed mm10-spike-dm6.gtf
 
 "${genomes_path}"/active-transcripts-fasta.sh --quiet mm10-spike-dm6.fa mm10-spike-dm6.gtf
 samtools faidx mm10-spike-dm6-active-transcripts.fa

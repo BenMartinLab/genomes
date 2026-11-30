@@ -83,7 +83,7 @@ rm chromAlias.txt
 ###############################################################################
 
 mkdir -p slamseq
-"${genomes_path}"/slamdunk-bed.sh --quiet --gtf sacCer3.gtf --output slamseq/sacCer3-slamdunk-tmp.bed
+"${genomes_path}"/slamdunk-bed.sh --quiet --output slamseq/sacCer3-slamdunk-tmp.bed sacCer3.gtf
 bedtools slop -s -l 0 -r 250 \
     -i slamseq/sacCer3-slamdunk-tmp.bed \
     -g sacCer3.chrom.sizes \
