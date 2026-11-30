@@ -36,6 +36,8 @@ script_name="$(basename "$script_path")"
 
 show_help() {
     cat << END_OF_HELP
+Wrapper to run 'STAR --runMode genomeGenerate'.
+
 Usage: $script_name [options] -- [extra args passed to STAR]
 
 Wrapper options:
@@ -48,8 +50,8 @@ Wrapper options:
 Everything after '--' or any unknown option is passed directly to STAR.
 
 Example:
-  sbatch --cpus-per-task=8 $script_name hg38.fa bowtie2/hg38
-  $script_name --threads 8 hg38.fa bowtie2/hg38
+  sbatch --cpus-per-task=8 $script_name hg38.fa star/hg38
+  $script_name --threads 8 hg38.fa star/hg38
 
 END_OF_HELP
 }

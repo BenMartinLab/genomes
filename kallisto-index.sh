@@ -35,6 +35,8 @@ script_name="$(basename "$script_path")"
 
 show_help() {
     cat << END_OF_HELP
+Wrapper to run 'kallisto index'.
+
 Usage: $script_name [options] -- [extra args passed to kallisto index]
 
 Wrapper options:
@@ -44,8 +46,6 @@ Wrapper options:
   -h, --help                 Show this help
 
 Everything after '--' or any unknown option is passed directly to kallisto index.
-
-Do not specify FASTQ files; they are inferred from the samplesheet.
 
 Example:
   sbatch --cpus-per-task=8 $script_name --samplesheet samples.csv -i kallisto/human.idx -x BULK --paired

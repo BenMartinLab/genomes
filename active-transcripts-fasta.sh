@@ -24,6 +24,8 @@ script_name="$(basename "$script_path")"
 
 show_help() {
     cat << END_OF_HELP
+Creates FASTA and GTF files of active transcripts.
+
 Usage: $script_name [options] FASTA GTF
 
 Arguments:
@@ -112,12 +114,8 @@ if [[ "${#extra_parameters[@]}" -lt 2 ]]; then
     echo "Error: GTF file argument is required." >&2
     exit 1
 fi
-fasta_index="${#extra_parameters[@]}"
-fasta_index=$((fasta_index - 2))
-fasta="${extra_parameters[fasta_index]}"
-gtf_index="${#extra_parameters[@]}"
-gtf_index=$((gtf_index - 1))
-gtf="${extra_parameters[gtf_index]}"
+fasta="${extra_parameters[-2]}"
+gtf="${extra_parameters[-1]}"
 unset 'extra_parameters[-1]'
 unset 'extra_parameters[-1]'
 if [[ ! -f "${fasta:-}" ]]; then

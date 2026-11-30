@@ -35,6 +35,8 @@ script_name="$(basename "$script_path")"
 
 show_help() {
     cat << END_OF_HELP
+Wrapper to run 'bowtie2-build'.
+
 Usage: $script_name [options] -- [extra args passed to bowtie2-build]
 
 Wrapper options:
