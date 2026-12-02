@@ -83,6 +83,8 @@ rm dm6.gtf.bak
 
 echo "Creating custom mouse genome files with fruit fly spike-in"
 
+"${genomes_path}"/transcripts-genes.sh --quiet mm10-spike-dm6.gtf
+
 mkdir -p slamseq
 "${genomes_path}"/slamdunk-bed.sh --quiet --output slamseq/mm10-spike-dm6-slamdunk.bed mm10-spike-dm6.gtf
 

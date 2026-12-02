@@ -84,6 +84,8 @@ rm chromAlias.txt
 
 echo "Creating custom yeast genome files"
 
+"${genomes_path}"/transcripts-genes.sh --quiet sacCer3.gtf
+
 mkdir -p slamseq
 "${genomes_path}"/slamdunk-bed.sh --quiet --output slamseq/sacCer3-slamdunk-tmp.bed sacCer3.gtf
 bedtools slop -s -l 0 -r 250 \

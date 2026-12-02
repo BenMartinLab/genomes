@@ -83,6 +83,8 @@ rm chromAlias.txt
 
 echo "Creating custom human genome files"
 
+"${genomes_path}"/transcripts-genes.sh --quiet hg38.gtf
+
 mkdir -p slamseq
 "${genomes_path}"/slamdunk-bed.sh --quiet --output slamseq/hg38-slamdunk.bed hg38.gtf
 

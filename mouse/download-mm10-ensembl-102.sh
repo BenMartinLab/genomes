@@ -83,6 +83,8 @@ rm chromAlias.txt
 
 echo "Creating custom mouse genome files"
 
+"${genomes_path}"/transcripts-genes.sh --quiet mm10.gtf
+
 mkdir -p slamseq
 "${genomes_path}"/slamdunk-bed.sh --quiet --output slamseq/mm10-slamdunk.bed mm10.gtf
 

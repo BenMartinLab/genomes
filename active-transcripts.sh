@@ -33,8 +33,8 @@ Arguments:
   GTF             FILE       GTF file (required)
 
 Options:
-  -f, --fasta     FILE       FASTA output with spliced exons for each transcript (default: \${FASTA}-active-transcripts.fa)
-  -g, --gtf       FILE       GTF output containing active transcripts (default: \${GTF}-active-transcripts.gtf)
+  -f, --fasta     FILE       FASTA output with spliced exons for each transcript (default: \${FASTA%.*}-active-transcripts.fa)
+  -g, --gtf       FILE       GTF output containing active transcripts (default: \${GTF%.*}-active-transcripts.gtf)
   -d, --dry-run              Print commands but do not execute
   -q, --quiet                Don't show messages
   -h, --help                 Show this help
