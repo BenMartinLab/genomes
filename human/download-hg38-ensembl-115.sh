@@ -19,9 +19,9 @@ echo
 # Script name detection
 ###############################################################################
 
-script_path=$(dirname "$(readlink -f "$0")")
-cd "$script_path" || { echo "Folder $script_path does not exists"; exit 1; }
-genomes_path="${script_path}/.."
+script_dir=$(dirname "$(readlink -f "$0")")
+cd "$script_dir" || { echo "Folder $script_dir does not exists"; exit 1; }
+genomes_path="${script_dir}/.."
 
 ###############################################################################
 # Download genome
@@ -29,6 +29,7 @@ genomes_path="${script_path}/.."
 
 echo "Downloading human genome hg38 (GRCh38.p14 release 115 from Ensembl)"
 
+cd "$script_dir"
 mkdir -p hg38-ensembl-115
 rm -rf hg38-ensembl-115/*
 cd hg38-ensembl-115
@@ -47,7 +48,7 @@ gunzip ./*.gz
 
 echo "Filtering human FASTA file"
 python "${genomes_path}/filter-chromosome.py" \
-  --white "${script_path}/human-chromosome-white-list.txt" \
+  --white "${script_dir}/human-chromosome-white-list.txt" \
   Homo_sapiens.GRCh38.dna_sm.primary_assembly.fa \
   Homo_sapiens.GRCh38.dna_sm.primary_assembly.filtered.fa
 python "${genomes_path}/replace-chromosome.py" --delete \
@@ -63,7 +64,7 @@ samtools faidx hg38.cdna.fa
 
 echo "Filtering human GTF file"
 python "${genomes_path}/filter-chromosome.py" \
-  --white "${script_path}/human-chromosome-white-list.txt" \
+  --white "${script_dir}/human-chromosome-white-list.txt" \
   Homo_sapiens.GRCh38.115.gtf \
   Homo_sapiens.GRCh38.115.filtered.gtf
 python "${genomes_path}/replace-chromosome.py" --delete \

@@ -20,9 +20,9 @@ echo
 # Script name detection
 ###############################################################################
 
-script_path=$(dirname "$(readlink -f "$0")")
-cd "$script_path" || { echo "Folder $script_path does not exists"; exit 1; }
-genomes_path="${script_path}/.."
+script_dir=$(dirname "$(readlink -f "$0")")
+cd "$script_dir" || { echo "Folder $script_dir does not exists"; exit 1; }
+genomes_path="${script_dir}/.."
 
 ###############################################################################
 # Download genome
@@ -30,6 +30,7 @@ genomes_path="${script_path}/.."
 
 echo "Downloading yeast genome sacCer3 (R64-1-1 release 115 from Ensembl)"
 
+cd "$script_dir"
 mkdir -p sacCer3-ensembl-115
 rm -rf sacCer3-ensembl-115/*
 cd sacCer3-ensembl-115
@@ -48,7 +49,7 @@ gunzip ./*.gz
 
 echo "Filtering yeast FASTA file"
 python "${genomes_path}/filter-chromosome.py" \
-  --white "${script_path}/yeast-chromosome-white-list.txt" \
+  --white "${script_dir}/yeast-chromosome-white-list.txt" \
   Saccharomyces_cerevisiae.R64-1-1.dna.toplevel.fa \
   Saccharomyces_cerevisiae.R64-1-1.dna.toplevel.filtered.fa
 python "${genomes_path}/replace-chromosome.py" --delete \
@@ -64,7 +65,7 @@ samtools faidx sacCer3.cdna.fa
 
 echo "Filtering yeast GTF file"
 python "${genomes_path}/filter-chromosome.py" \
-  --white "${script_path}/yeast-chromosome-white-list.txt" \
+  --white "${script_dir}/yeast-chromosome-white-list.txt" \
   Saccharomyces_cerevisiae.R64-1-1.115.gtf \
   Saccharomyces_cerevisiae.R64-1-1.115.filtered.gtf
 python "${genomes_path}/replace-chromosome.py" --delete \

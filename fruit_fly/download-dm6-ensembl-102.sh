@@ -19,9 +19,9 @@ echo
 # Script name detection
 ###############################################################################
 
-script_path=$(dirname "$(readlink -f "$0")")
-cd "$script_path" || { echo "Folder $script_path does not exists"; exit 1; }
-genomes_path="${script_path}/.."
+script_dir=$(dirname "$(readlink -f "$0")")
+cd "$script_dir" || { echo "Folder $script_dir does not exists"; exit 1; }
+genomes_path="${script_dir}/.."
 
 ###############################################################################
 # Download genome
@@ -29,6 +29,7 @@ genomes_path="${script_path}/.."
 
 echo "Downloading fruit fly genome dm6 (BDGP6.28 release 102 from Ensembl)"
 
+cd "$script_dir"
 mkdir -p dm6-ensembl-102
 rm -rf dm6-ensembl-102/*
 cd dm6-ensembl-102
@@ -48,7 +49,7 @@ gunzip ./*.gz
 echo "Filtering fruit fly FASTA file"
 sed -i.bak '1s/^/mitochondrion_genome\tchrM\tensembl\n/' chromAlias.txt
 python "${genomes_path}/filter-chromosome.py" \
-  --white "${script_path}/fruit-fly-chromosome-white-list.txt" \
+  --white "${script_dir}/fruit-fly-chromosome-white-list.txt" \
   Drosophila_melanogaster.BDGP6.28.dna.toplevel.fa \
   Drosophila_melanogaster.BDGP6.28.dna.toplevel.filtered.fa
 python "${genomes_path}/replace-chromosome.py" --delete \
@@ -64,7 +65,7 @@ samtools faidx dm6.cdna.fa
 
 echo "Filtering fruit fly GTF file"
 python "${genomes_path}/filter-chromosome.py" \
-  --white "${script_path}/fruit-fly-chromosome-white-list.txt" \
+  --white "${script_dir}/fruit-fly-chromosome-white-list.txt" \
   Drosophila_melanogaster.BDGP6.28.102.gtf \
   Drosophila_melanogaster.BDGP6.28.102.filtered.gtf
 python "${genomes_path}/replace-chromosome.py" --delete \

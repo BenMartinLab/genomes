@@ -19,9 +19,9 @@ echo
 # Script name detection
 ###############################################################################
 
-script_path=$(dirname "$(readlink -f "$0")")
-cd "$script_path" || { echo "Folder $script_path does not exists"; exit 1; }
-genomes_path="${script_path}/.."
+script_dir=$(dirname "$(readlink -f "$0")")
+cd "$script_dir" || { echo "Folder $script_dir does not exists"; exit 1; }
+genomes_path="${script_dir}/.."
 
 ###############################################################################
 # Merge genomes
@@ -29,6 +29,7 @@ genomes_path="${script_path}/.."
 
 echo "Merging human genome hg38 optimized for ribosomal DNA with fruit fly genome dm6 (BDGP6.54 release 115 from Ensembl)"
 
+cd "$script_dir"
 mkdir -p hg38-spike-dm6-ribosomal-dna
 rm -rf hg38-spike-dm6-ribosomal-dna/*
 cd hg38-spike-dm6-ribosomal-dna/

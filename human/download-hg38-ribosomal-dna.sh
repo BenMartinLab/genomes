@@ -20,9 +20,9 @@ echo
 # Script name detection
 ###############################################################################
 
-script_path=$(dirname "$(readlink -f "$0")")
-cd "$script_path" || { echo "Folder $script_path does not exists"; exit 1; }
-genomes_path="${script_path}/.."
+script_dir=$(dirname "$(readlink -f "$0")")
+cd "$script_dir" || { echo "Folder $script_dir does not exists"; exit 1; }
+genomes_path="${script_dir}/.."
 
 ###############################################################################
 # Download genome
@@ -30,6 +30,7 @@ genomes_path="${script_path}/.."
 
 echo "Downloading human genome hg38 optimized for ribosomal DNA (https://github.com/vikramparalkar/rDNA-Mapping-Genomes)"
 
+cd "$script_dir"
 mkdir -p hg38-ribosomal-dna
 rm -rf hg38-ribosomal-dna/*
 cd hg38-ribosomal-dna
@@ -51,7 +52,7 @@ gunzip chromAlias.txt.gz
 
 echo "Filtering human FASTA file"
 python "${genomes_path}/filter-chromosome.py" \
-  --white "${script_path}/human-chromosome-white-list.txt" \
+  --white "${script_dir}/human-chromosome-white-list.txt" \
   Human_hg38-rDNA_genome_v1.0/hg38-rDNA_v1.0.fa \
   hg38.fa
 samtools faidx hg38.fa
@@ -61,7 +62,7 @@ awk '$0 ~ ">" {if (NR > 1) {print c;} c=0;printf substr($1,2,100) "\t"; } $0 !~ 
 
 echo "Filtering human GTF file"
 python "${genomes_path}/filter-chromosome.py" \
-  --white "${script_path}/human-chromosome-white-list.txt" \
+  --white "${script_dir}/human-chromosome-white-list.txt" \
   Homo_sapiens.GRCh38.115.gtf \
   Homo_sapiens.GRCh38.115.filtered.gtf
 python "${genomes_path}/replace-chromosome.py" --delete \

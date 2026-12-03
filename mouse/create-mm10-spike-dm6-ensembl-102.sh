@@ -19,9 +19,9 @@ echo
 # Script name detection
 ###############################################################################
 
-script_path=$(dirname "$(readlink -f "$0")")
-cd "$script_path" || { echo "Folder $script_path does not exists"; exit 1; }
-genomes_path="${script_path}/.."
+script_dir=$(dirname "$(readlink -f "$0")")
+cd "$script_dir" || { echo "Folder $script_dir does not exists"; exit 1; }
+genomes_path="${script_dir}/.."
 
 ###############################################################################
 # Merge genomes
@@ -29,6 +29,7 @@ genomes_path="${script_path}/.."
 
 echo "Merging mouse genome mm10 (GRCm38.p6 release 102 from Ensembl) with fruit fly genome dm6 (BDGP6.28 release 102 from Ensembl)"
 
+cd "$script_dir"
 mkdir -p mm10-spike-dm6-ensembl-102
 rm -rf mm10-spike-dm6-ensembl-102/*
 cd mm10-spike-dm6-ensembl-102/

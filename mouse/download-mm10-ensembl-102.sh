@@ -19,9 +19,9 @@ echo
 # Script name detection
 ###############################################################################
 
-script_path=$(dirname "$(readlink -f "$0")")
-cd "$script_path" || { echo "Folder $script_path does not exists"; exit 1; }
-genomes_path="${script_path}/.."
+script_dir=$(dirname "$(readlink -f "$0")")
+cd "$script_dir" || { echo "Folder $script_dir does not exists"; exit 1; }
+genomes_path="${script_dir}/.."
 
 ###############################################################################
 # Download genome
@@ -29,6 +29,7 @@ genomes_path="${script_path}/.."
 
 echo "Downloading mouse genome mm10 (GRCm38.p6 release 102 from Ensembl)"
 
+cd "$script_dir"
 mkdir -p mm10-ensembl-102
 rm -rf mm10-ensembl-102/*
 cd mm10-ensembl-102
@@ -47,7 +48,7 @@ gunzip ./*.gz
 
 echo "Filtering mouse FASTA file"
 python "${genomes_path}/filter-chromosome.py" \
-  --white "${script_path}/mouse-chromosome-white-list.txt" \
+  --white "${script_dir}/mouse-chromosome-white-list.txt" \
   Mus_musculus.GRCm38.dna.primary_assembly.fa \
   Mus_musculus.GRCm38.dna.primary_assembly.filtered.fa
 python "${genomes_path}/replace-chromosome.py" --delete \
@@ -63,7 +64,7 @@ samtools faidx mm10.cdna.fa
 
 echo "Filtering mouse GTF file"
 python "${genomes_path}/filter-chromosome.py" \
-  --white "${script_path}/mouse-chromosome-white-list.txt" \
+  --white "${script_dir}/mouse-chromosome-white-list.txt" \
   Mus_musculus.GRCm38.102.gtf \
   Mus_musculus.GRCm38.102.filtered.gtf
 python "${genomes_path}/replace-chromosome.py" --delete \
