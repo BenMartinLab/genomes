@@ -17,6 +17,7 @@ if [[ "$(basename "$script_path")" == "slurm_script" && -n "${SLURM_JOB_ID:-}" ]
         | awk -F= '/Command=/ {print $2; exit}')"
 fi
 script_name="$(basename "$script_path")"
+script_dir="$(dirname "$script_path")"
 
 ###############################################################################
 # Help text
@@ -198,7 +199,7 @@ cmd1=(
     "$gtf"
 )
 cmd2=(
-    gffread
+    "${script_dir}/gffread"
     -g "$fasta"
     -w "$fasta_output"
     "${extra_parameters[@]}"
