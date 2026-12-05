@@ -2,22 +2,37 @@
 
 ### Steps
 
-1. [Installing of the scripts](#Installing-of-the-scripts)
-    1. [Change directory to `project` folder](#Change-directory-to-project-folder)
-    2. [Clone repository](#Clone-repository)
-2. [Updating scripts](#Updating-scripts)
-3. [Downloading genomes](#Downloading-genomes)
-4. [Genomes with spike-in](#Genomes-with-spike-in)
-5. [Install dependencies](#install-dependencies)
-    1. [GffRead](#gffread)
-6. [Creating indexes for bowtie2, STAR, etc...](#Creating-indexes-for-bowtie2-STAR-etc)
-    1. [Bowtie2](#Bowtie2)
-    2. [STAR](#STAR)
-    3. [kallisto](#kallisto)
-7. [Creating pipeline specific files](#Creating-pipeline-specific-files)
-    1. [PRO-seq](#PRO-seq)
-        1. [Create TSS list from GTF](#Create-TSS-list-from-GTF)
-        2. [Create transcript list from GTF](#Create-transcript-list-from-GTF)
+1. [Prepare working environment](#prepare-working-environment)
+2. [Installing of the scripts](#Installing-of-the-scripts)
+   1. [Change directory to `project` folder](#Change-directory-to-project-folder)
+   2. [Clone repository](#Clone-repository)
+3. [Updating scripts](#Updating-scripts)
+4. [Downloading genomes](#Downloading-genomes)
+   1. [Download all genomes](#download-all-genomes)
+   2. [Download a single genome](#download-a-single-genome)
+5. [Genomes with spike-in](#Genomes-with-spike-in)
+   1. [Create all genomes with spike-in](#create-all-genomes-with-spike-in)
+6. [Install dependencies](#install-dependencies)
+   1. [GffRead](#gffread)
+7. [Creating indexes for bowtie2, STAR, etc...](#Creating-indexes-for-bowtie2-STAR-etc)
+   1. [Bowtie2 index for all genomes](#bowtie2-index-for-all-genomes)
+   2. [Kallisto index for all genomes](#kallisto-index-for-all-genomes)
+   3. [Creating indexes for a single genome](#creating-indexes-for-a-single-genome)
+      1. [Bowtie2](#Bowtie2)
+      2. [STAR](#STAR)
+      3. [Kallisto](#kallisto)
+8. [Creating pipeline specific files](#Creating-pipeline-specific-files)
+   1. [PRO-seq](#PRO-seq)
+      1. [Create TSS list from GTF](#Create-TSS-list-from-GTF)
+      2. [Create transcript list from GTF](#Create-transcript-list-from-GTF)
+
+## Prepare working environment
+
+Add genomes scripts folder to your PATH.
+
+```shell
+export PATH=/project/def-bmartin/genomes:$PATH
+```
 
 ## Installing of the scripts
 
@@ -44,27 +59,80 @@ git pull
 
 ## Downloading genomes
 
-First, go the genomes scripts folder.
+### Download all genomes
+
+Use `tmux` or any terminal multiplexers before running download to minimize failures.
+See https://docs.alliancecan.ca/wiki/Prolonging_terminal_sessions/en
 
 ```shell
-cd /project/def-bmartin/genomes
+download-all.sh
 ```
 
-Then, run the desired download script. For example:
+Once the script completes, check the joblog to make sure that jobs completed normally.
+Check the columns `Exitval` and `Signal` which should both be 0.
 
 ```shell
-bash ./human/download-hg38-ensembl-115.sh
+less download-all.log
 ```
+
+If any jobs failed, you can rerun the script to relaunch any failed jobs.
+
+```shell
+download-all.sh
+```
+
+### Download a single genome
+
+<details>
+
+<summary>
+Show details
+</summary>
+
+Run the desired download script. For example:
+
+```shell
+/project/def-bmartin/genomes/human/download-hg38-ensembl-115.sh
+```
+
+</details>
 
 ## Genomes with spike-in
 
-First, check that the individual genomes are already downloaded.
-
-Then, run the desired script. For example:
+### Create all genomes with spike-in
 
 ```shell
-bash ./human/create-hg38-spike-dm6-ensembl-115.sh
+sbatch create-spikein-all.sh
 ```
+
+Once the script completes, check the joblog to make sure that jobs completed normally.
+Check the columns `Exitval` and `Signal` which should both be 0.
+
+```shell
+less create-spikein-all.log
+```
+
+If any jobs failed, you can rerun the script to relaunch any failed jobs.
+
+```shell
+sbatch create-spikein-all.sh
+```
+
+### Create a single genome with spike-in
+
+<details>
+
+<summary>
+Show details
+</summary>
+
+Run the desired script. For example:
+
+```shell
+/project/def-bmartin/genomes/human/create-hg38-spike-dm6-ensembl-115.sh
+```
+
+</details>
 
 ## Install dependencies
 
@@ -89,11 +157,76 @@ rm -rf gclib
 
 ## Creating indexes for bowtie2, STAR, etc...
 
-Add genomes scripts folder to your PATH.
+### Bowtie2 index for all genomes
 
 ```shell
-export PATH=/project/def-bmartin/genomes:$PATH
+sbatch bowtie2-build-all.sh
 ```
+
+Once the script completes, check the joblog to make sure that jobs completed normally.
+Check the columns `Exitval` and `Signal` which should both be 0.
+
+```shell
+less bowtie2-build-all.log
+```
+
+If any jobs failed, you can rerun the script to relaunch any failed jobs.
+
+```shell
+sbatch bowtie2-build-all.sh
+```
+
+### STAR index for all genomes
+
+```shell
+star-index-all.sh
+```
+
+Once the script completes, check the job's `State` using seff.
+For example, if you see a file name `star-index-all-123456.out` in the current directory, run:
+
+```shell
+seff 123456
+```
+
+If the `State` is not `COMPLETED (exit code 0)` you can try to rerun the job.
+
+```shell
+star-index-all.sh
+```
+
+You can also run just the jobs that failed. Use this command to know the indexes that failed.
+
+```shell
+seq 0 $(($(wc -l star-index-all-jobs.tsv) - 1)) | xargs -L 1 -I % seff 123456_% | grep -B 4 "State: FAILED"
+```
+
+### Kallisto index for all genomes
+
+```shell
+sbatch kallisto-index-all.sh
+```
+
+Once the script completes, check the joblog to make sure that jobs completed normally.
+Check the columns `Exitval` and `Signal` which should both be 0.
+
+```shell
+less kallisto-index-all.log
+```
+
+If any jobs failed, you can rerun the script to relaunch any failed jobs.
+
+```shell
+sbatch kallisto-index-all.sh
+```
+
+### Creating indexes for a single genome
+
+<details>
+
+<summary>
+Show details
+</summary>
 
 Move to the desired genome.
 
@@ -101,8 +234,7 @@ Move to the desired genome.
 > Change `human/hg38-ensembl-115` by the genome you want to use.
 
 ```shell
-cd /project/def-bmartin/genomes
-cd human/hg38-ensembl-115
+cd /project/def-bmartin/genomes/human/hg38-ensembl-115
 ```
 
 Set genome name in a variable. It can be a genome with spike-in like `hg38-spike-dm6`.
@@ -114,14 +246,14 @@ Set genome name in a variable. It can be a genome with spike-in like `hg38-spike
 genome=hg38
 ```
 
-### Bowtie2
+#### Bowtie2
 
 ```shell
 mkdir bowtie2
 sbatch bowtie2-build.sh $genome.fa bowtie2/$genome
 ```
 
-### STAR
+#### STAR
 
 > [!NOTE]
 > If `star-index.sh` job fails due to memory, change the value of `--mem`.
@@ -133,7 +265,7 @@ sbatch --mem=40G star-index.sh \
     --sjdbGTFfile $genome.gtf
 ```
 
-### kallisto
+#### Kallisto
 
 ```shell
 mkdir kallisto
@@ -141,6 +273,17 @@ sbatch kallisto-index.sh -i kallisto/$genome.cdna.idx $genome.cdna.fa
 sbatch kallisto-index.sh -i kallisto/$genome-active-transcripts.idx \
     $genome-active-transcripts.fa
 ```
+
+> [!NOTE]
+> For Human ribosomal DNA genomes, do not run kallisto-index.sh on CDNA as they don't exists
+
+```shell
+mkdir kallisto
+sbatch kallisto-index.sh -i kallisto/$genome-active-transcripts.idx \
+    $genome-active-transcripts.fa
+```
+
+</details>
 
 ## Creating pipeline specific files
 
