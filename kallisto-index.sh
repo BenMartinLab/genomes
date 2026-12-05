@@ -111,8 +111,7 @@ done
 # Use outTmpDir parameter only if specified or if SLURM is used, otherwise use kallisto default value.
 ###############################################################################
 
-if [[ -n "${tmp_dir:-}" ]]
-then
+if [[ -n "${tmp_dir:-}" ]]; then
   extra_parameters=("-T" "$tmp_dir" "${extra_parameters[@]}")
 fi
 
