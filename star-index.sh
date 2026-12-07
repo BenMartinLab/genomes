@@ -7,6 +7,13 @@
 
 set -euo pipefail
 
+log() {
+    printf '%s\n' "$*" >&2
+}
+log_block() {
+    cat >&2
+}
+
 ###############################################################################
 # Load modules on Alliance clusters
 ###############################################################################
@@ -16,7 +23,7 @@ if [[ -n "${CC_CLUSTER:-}" ]]; then
     module load StdEnv/2023
     module load samtools/1.22.1
     module load star/2.7.11b
-    echo
+    log
 fi
 
 ###############################################################################
@@ -121,7 +128,7 @@ done
 ###############################################################################
 
 if ! [[ -f "${genome:-}" ]]; then
-    echo "Error: Genome '${genome:-}' does not exist." >&2
+    log "Error: Genome '${genome:-}' does not exist."
     exit 1
 fi
 
@@ -141,7 +148,7 @@ fi
 # Logging + SLURM metadata + environment dump
 ###############################################################################
 
-cat << END_OF_SLURM_LOG
+log_block << END_OF_SLURM_LOG
 ------------------------------------------------------------
 $script_name started at: $(date)
 Host: $(hostname)
@@ -155,10 +162,10 @@ SLURM metadata:
   Node:          ${SLURM_NODELIST:-N/A}
 END_OF_SLURM_LOG
 if [[ ${debug:-} == true ]]; then
-    echo "Environment dump:"
-    env | sort
+    log "Environment dump:"
+    log "$(env | sort)"
 fi
-cat << END_OF_PARAMETER_LOG
+log_block << END_OF_PARAMETER_LOG
 ------------------------------------------------------------
 
 Genome:      $genome
@@ -186,13 +193,13 @@ cmd=(
 # Execute command
 ###############################################################################
 
-echo "Command:"
-printf "  %q " "${cmd[@]}"
-echo
-echo
+log "Command:"
+log "  ${cmd[*]}"
+log
+log
 
 if [[ "$dry_run" == true ]]; then
-    echo "Dry-run mode enabled — command not executed."
+    log "Dry-run mode enabled — command not executed."
     exit 0
 fi
 

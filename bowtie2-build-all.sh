@@ -7,6 +7,13 @@
 
 set -euo pipefail
 
+log() {
+    printf '%s\n' "$*" >&2
+}
+log_block() {
+    cat >&2
+}
+
 ###############################################################################
 # Script name detection (SLURM-friendly)
 ###############################################################################
@@ -134,12 +141,10 @@ bowtie2_build() {
         "bowtie2/$_genome"
     )
 
-    echo "Commands:"
-    printf "  %q " "${cd_cmd[@]}"
-    echo
-    printf "  %q " "${cmd[@]}"
-    echo
-    echo
+    log "Commands:"
+    log "  ${cd_cmd[*]}"
+    log "  ${cmd[*]}"
+    log
 
     if [[ "$dry_run" == true ]]; then
         return
@@ -160,7 +165,7 @@ threads_per_job=$(((threads + jobs - 1) / jobs))
 # Logging + SLURM metadata + environment dump
 ###############################################################################
 
-cat << END_OF_SLURM_LOG
+log_block << END_OF_SLURM_LOG
 ------------------------------------------------------------
 $script_name started at: $(date)
 Host: $(hostname)
@@ -174,10 +179,10 @@ SLURM metadata:
   Node:          ${SLURM_NODELIST:-N/A}
 END_OF_SLURM_LOG
 if [[ ${debug:-} == true ]]; then
-    echo "Environment dump:"
-    env | sort
+    log "Environment dump:"
+    log "$(env | sort)"
 fi
-cat << END_OF_PARAMETER_LOG
+log_block << END_OF_PARAMETER_LOG
 ------------------------------------------------------------
 
 Job log:         $joblog
@@ -234,11 +239,11 @@ bowtie2_build mouse/mm10-ensembl-102 mm10
 bowtie2_build mouse/mm10-spike-dm6-ensembl-102 mm10-spike-dm6
 bowtie2_build yeast/sacCer3-ensembl-115 sacCer3
 END_OF_JOBS
-echo
-echo
+log
+log
 
 if [[ "$dry_run" == true ]]; then
-    echo "Dry-run mode enabled — command not executed."
+    log "Dry-run mode enabled — command not executed."
     exit 0
 fi
 

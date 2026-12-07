@@ -2,6 +2,13 @@
 
 set -euo pipefail
 
+log() {
+    printf '%s\n' "$*" >&2
+}
+log_block() {
+    cat >&2
+}
+
 ###############################################################################
 # Script name detection (SLURM-friendly)
 ###############################################################################
@@ -105,7 +112,7 @@ done
 # Logging + SLURM metadata + environment dump
 ###############################################################################
 
-cat << END_OF_SLURM_LOG
+log_block << END_OF_SLURM_LOG
 ------------------------------------------------------------
 $script_name started at: $(date)
 Host: $(hostname)
@@ -119,10 +126,10 @@ SLURM metadata:
   Node:          ${SLURM_NODELIST:-N/A}
 END_OF_SLURM_LOG
 if [[ ${debug:-} == true ]]; then
-    echo "Environment dump:"
-    env | sort
+    log "Environment dump:"
+    log "$(env | sort)"
 fi
-cat << END_OF_PARAMETER_LOG
+log_block << END_OF_PARAMETER_LOG
 ------------------------------------------------------------
 
 Job log:     $joblog
@@ -162,10 +169,10 @@ parallel \
             -not -name "$script_name" | \
             sed 's|^\./||'
     )
-echo
-echo
+log
+log
 
 if [[ "$dry_run" == true ]]; then
-    echo "Dry-run mode enabled — command not executed."
+    log "Dry-run mode enabled — command not executed."
     exit 0
 fi

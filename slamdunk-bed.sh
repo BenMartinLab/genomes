@@ -7,6 +7,13 @@
 
 set -euo pipefail
 
+log() {
+    printf '%s\n' "$*" >&2
+}
+log_block() {
+    cat >&2
+}
+
 ###############################################################################
 # Script name detection (SLURM-friendly)
 ###############################################################################
@@ -105,13 +112,13 @@ done
 ###############################################################################
 
 if [[ "${#extra_parameters[@]}" -lt 1 ]]; then
-    echo "Error: GTF file argument is required." >&2
+    log "Error: GTF file argument is required."
     exit 1
 fi
 gtf="${extra_parameters[-1]}"
 unset 'extra_parameters[-1]'
 if [[ ! -f "${gtf:-}" ]]; then
-    echo "Error: GTF '${gtf:-}' does not exist." >&2
+    log "Error: GTF '${gtf:-}' does not exist."
     exit 1
 fi
 
@@ -128,7 +135,7 @@ fi
 ###############################################################################
 
 if [[ "${quiet:-}" == "false" ]]; then
-    cat << END_OF_SLURM_LOG
+    log_block << END_OF_SLURM_LOG
 ------------------------------------------------------------
 $script_name started at: $(date)
 Host: $(hostname)
@@ -142,10 +149,10 @@ SLURM metadata:
   Node:          ${SLURM_NODELIST:-N/A}
 END_OF_SLURM_LOG
     if [[ ${debug:-} == true ]]; then
-        echo "Environment dump:"
-        env | sort
+        log "Environment dump:"
+        log "$(env | sort)"
     fi
-    cat << END_OF_PARAMETER_LOG
+    log_block << END_OF_PARAMETER_LOG
 ------------------------------------------------------------
 
 GTF:         $gtf
@@ -187,18 +194,14 @@ cmd2=(
 ###############################################################################
 
 if [[ "$dry_run" == true ]] || [[ "${quiet:-}" == "false" ]]; then
-  echo "Command:"
-  printf " %q " "${cmd1[@]}"
-  printf " | LC_ALL=C "
-  printf " %q " "${cmd2[@]}"
-  printf " > "
-  printf " %q " "$output"
-  echo
-  echo
+  log "Command:"
+  log " ${cmd1[*]} | LC_ALL=C ${cmd2[*]} > $output"
+  log
+  log
 fi
 
 if [[ "$dry_run" == true ]]; then
-    echo "Dry-run mode enabled — command not executed."
+    log "Dry-run mode enabled — command not executed."
     exit 0
 fi
 

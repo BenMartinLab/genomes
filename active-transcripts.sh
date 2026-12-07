@@ -7,6 +7,13 @@
 
 set -euo pipefail
 
+log() {
+    printf '%s\n' "$*" >&2
+}
+log_block() {
+    cat >&2
+}
+
 ###############################################################################
 # Script name detection (SLURM-friendly)
 ###############################################################################
@@ -108,11 +115,11 @@ done
 ###############################################################################
 
 if [[ "${#extra_parameters[@]}" -lt 1 ]]; then
-    echo "Error: FASTA file argument is required." >&2
+    log "Error: FASTA file argument is required."
     exit 1
 fi
 if [[ "${#extra_parameters[@]}" -lt 2 ]]; then
-    echo "Error: GTF file argument is required." >&2
+    log "Error: GTF file argument is required."
     exit 1
 fi
 fasta="${extra_parameters[-2]}"
@@ -120,11 +127,11 @@ gtf="${extra_parameters[-1]}"
 unset 'extra_parameters[-1]'
 unset 'extra_parameters[-1]'
 if [[ ! -f "${fasta:-}" ]]; then
-    echo "Error: FASTA '${fasta:-}' does not exist." >&2
+    log "Error: FASTA '${fasta:-}' does not exist."
     exit 1
 fi
 if [[ ! -f "${gtf:-}" ]]; then
-    echo "Error: GTF '${gtf:-}' does not exist." >&2
+    log "Error: GTF '${gtf:-}' does not exist."
     exit 1
 fi
 
@@ -144,7 +151,7 @@ fi
 ###############################################################################
 
 if [[ "${quiet:-}" == "false" ]]; then
-    cat << END_OF_SLURM_LOG
+    log_block << END_OF_SLURM_LOG
 ------------------------------------------------------------
 $script_name started at: $(date)
 Host: $(hostname)
@@ -158,10 +165,10 @@ SLURM metadata:
   Node:          ${SLURM_NODELIST:-N/A}
 END_OF_SLURM_LOG
     if [[ ${debug:-} == true ]]; then
-        echo "Environment dump:"
-        env | sort
+        log "Environment dump:"
+        log "$(env | sort)"
     fi
-    cat << END_OF_PARAMETER_LOG
+    log_block << END_OF_PARAMETER_LOG
 ------------------------------------------------------------
 
 FASTA:        $fasta
@@ -211,17 +218,14 @@ cmd2=(
 ###############################################################################
 
 if [[ "$dry_run" == true ]] || [[ "${quiet:-}" == "false" ]]; then
-  echo "Commands:"
-  printf " %q " "${cmd1[@]}"
-  printf " > "
-  printf " %q " "$gtf_output"
-  printf " %q " "${cmd2[@]}"
-  echo
-  echo
+  log "Commands:"
+  log "  ${cmd1[*]} > $gtf_output"
+  log "  ${cmd2[*]}"
+  log
 fi
 
 if [[ "$dry_run" == true ]]; then
-    echo "Dry-run mode enabled — command not executed."
+    log "Dry-run mode enabled — command not executed."
     exit 0
 fi
 

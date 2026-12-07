@@ -8,11 +8,10 @@
 set -euo pipefail
 
 log() {
-    if [[ $# -gt 0 ]]; then
-        printf '%s\n' "$*" >&2
-    else
-        cat >&2
-    fi
+    printf '%s\n' "$*" >&2
+}
+log_block() {
+    cat >&2
 }
 
 ###############################################################################
@@ -108,7 +107,7 @@ fi
 # Logging + SLURM metadata + environment dump
 ###############################################################################
 
-log << END_OF_SLURM_LOG
+log_block << END_OF_SLURM_LOG
 ------------------------------------------------------------
 $script_name started at: $(date)
 Host: $(hostname)
@@ -125,7 +124,7 @@ if [[ ${debug:-} == true ]]; then
     log "Environment dump:"
     log "$(env | sort)"
 fi
-log << END_OF_PARAMETER_LOG
+log_block << END_OF_PARAMETER_LOG
 ------------------------------------------------------------
 
 Jobs file:       $jobs_file
@@ -253,7 +252,7 @@ else
         mv "${jobs_file}.tmp" "$jobs_file"
     fi
     if [[ "$check" == true ]]; then
-        log ""
+        log
         log "Summary:"
         log "  Running:   $running"
         log "  Completed: $completed"
@@ -261,8 +260,8 @@ else
         log "  Other:     $other"
     fi
 fi
-log ""
-log ""
+log
+log
 
 if [[ "$dry_run" == true ]]; then
     log "Dry-run mode enabled — command not executed."
