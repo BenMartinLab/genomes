@@ -1,0 +1,11 @@
+genome_dir	genome	memory
+fruit_fly/dm6-ensembl-102	dm6	4G
+fruit_fly/dm6-ensembl-115	dm6	4G
+fruit_fly/dm6-spike-sacCer3-ensembl-115	dm6-spike-sacCer3	6G
+human/hg38-ensembl-115	hg38	44G
+human/hg38-ribosomal-dna	hg38	44G
+human/hg38-spike-dm6-ensembl-115	hg38-spike-dm6	60G
+human/hg38-spike-dm6-ribosomal-dna	hg38-spike-dm6	60G
+mouse/mm10-ensembl-102	mm10	40G
+mouse/mm10-spike-dm6-ensembl-102	mm10-spike-dm6	40G
+yeast/sacCer3-ensembl-115	sacCer3	40G
