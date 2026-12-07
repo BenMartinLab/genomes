@@ -7,13 +7,13 @@
    1. [Change directory to `project` folder](#Change-directory-to-project-folder)
    2. [Clone repository](#Clone-repository)
 3. [Updating scripts](#Updating-scripts)
-4. [Downloading genomes](#Downloading-genomes)
+4. [Install dependencies](#install-dependencies)
+   1. [GffRead](#gffread)
+5. [Downloading genomes](#Downloading-genomes)
    1. [Download all genomes](#download-all-genomes)
    2. [Download a single genome](#download-a-single-genome)
-5. [Genomes with spike-in](#Genomes-with-spike-in)
+6. [Genomes with spike-in](#Genomes-with-spike-in)
    1. [Create all genomes with spike-in](#create-all-genomes-with-spike-in)
-6. [Install dependencies](#install-dependencies)
-   1. [GffRead](#gffread)
 7. [Creating indexes for bowtie2, STAR, etc...](#Creating-indexes-for-bowtie2-STAR-etc)
    1. [Bowtie2 index for all genomes](#bowtie2-index-for-all-genomes)
    2. [Kallisto index for all genomes](#kallisto-index-for-all-genomes)
@@ -55,6 +55,27 @@ Go to the genomes scripts folder and run `git pull`.
 ```shell
 cd /project/def-bmartin/genomes
 git pull
+```
+
+## Install dependencies
+
+Move to genomes scripts directory.
+
+```shell
+cd /project/def-bmartin/genomes
+```
+
+### GffRead
+
+```shell
+git clone https://github.com/gpertea/gffread gffread_sources
+cd gffread_sources
+git checkout v0.12.9
+make release
+cp gffread ../gffread
+cd ..
+rm -rf gffread_sources
+rm -rf gclib
 ```
 
 ## Downloading genomes
@@ -133,27 +154,6 @@ Run the desired script. For example:
 ```
 
 </details>
-
-## Install dependencies
-
-Move to genomes scripts directory.
-
-```shell
-cd /project/def-bmartin/genomes
-```
-
-### GffRead
-
-```shell
-git clone https://github.com/gpertea/gffread gffread_sources
-cd gffread_sources
-git checkout v0.12.9
-make release
-cp gffread ../gffread
-cd ..
-rm -rf gffread_sources
-rm -rf gclib
-```
 
 ## Creating indexes for bowtie2, STAR, etc...
 
