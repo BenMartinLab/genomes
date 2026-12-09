@@ -289,6 +289,31 @@ sbatch kallisto-index.sh -i kallisto/$genome-active-transcripts.idx \
 
 ### PRO-seq
 
+```shell
+sbatch proseq-all.sh
+```
+
+Once the script completes, check the joblog to make sure that jobs completed normally.
+Check the columns `Exitval` and `Signal` which should both be 0.
+
+```shell
+less proseq-all.log
+```
+
+If any jobs failed, you can rerun the script to relaunch any failed jobs.
+
+```shell
+sbatch proseq-all.sh
+```
+
+### Creating PRO-seq files for a single genome
+
+<details>
+
+<summary>
+Show details
+</summary>
+
 Add PRO-seq scripts folder to your PATH.
 
 ```shell
@@ -368,4 +393,5 @@ sbatch create-transcript-list.sh \
     -a gene_biotype
 ```
 
+</details>
 </details>
