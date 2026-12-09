@@ -24,7 +24,7 @@ if [[ "$(basename "$script_path")" == "slurm_script" && -n "${SLURM_JOB_ID:-}" ]
         | awk -F= '/Command=/ {print $2; exit}')"
 fi
 script_name="$(basename "$script_path")"
-script_dir="$(dirname "$script_path")"
+script_dir="$(dirname "$(realpath "$script_path")")"
 
 ###############################################################################
 # Help text
@@ -100,7 +100,12 @@ done
 ###############################################################################
 
 if [[ -f "$jobs_file" ]] && ! [[ "$relaunch" == true ]]; then
-    check=true # Otherwise, there is nothing to do.
+    # Enable check if nothing else to do.
+    check=true
+fi
+if [[ "$slurm_output_dir" != /* ]]; then
+    # Make slurm_output_dir absolute.
+    slurm_output_dir="${script_dir}/${slurm_output_dir}"
 fi
 
 ###############################################################################
@@ -156,15 +161,20 @@ star_index() {
     local _directory_basename
     _directory_basename="$(basename "$_directory")"
 
+    local -a cd_cmd
+    cd_cmd=(
+        cd "${_directory}"
+    )
     local -a cmd
     cmd=(
         sbatch --parsable --mem="$_memory" --output "${slurm_output_dir}/${_directory_basename}-%A.out"
-        star-index.sh
-        --genomeFastaFiles "${_directory}/${_genome}.fa"
-        --genomeDir "${_directory}/star"
+        "${script_dir}/star-index.sh"
+        --genomeFastaFiles "${_genome}.fa"
+        --genomeDir "star"
     )
 
-    log "Command:"
+    log "Commands:"
+    log "  ${cd_cmd[*]}"
     log "  ${cmd[*]}"
 
     if [[ "$dry_run" == true ]]; then
@@ -173,6 +183,7 @@ star_index() {
     fi
 
     local job_id
+    "${cd_cmd[@]}"
     job_id=$("${cmd[@]}")
     echo "$job_id"
 }

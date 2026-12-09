@@ -145,6 +145,15 @@ if [[ -z "${num_bases:-}" ]]; then
 fi
 
 ###############################################################################
+# Use SLURM_TMPDIR for --outTmpDir is available
+###############################################################################
+
+tmpdir_parameters=()
+if [[ -n "${SLURM_TMPDIR}" ]]; then
+    tmpdir_parameters=(--outTmpDir "${SLURM_TMPDIR}/${SLURM_JOB_ID}")
+fi
+
+###############################################################################
 # Logging + SLURM metadata + environment dump
 ###############################################################################
 
@@ -186,6 +195,7 @@ cmd=(
     --genomeFastaFiles "$genome"
     --genomeSAindexNbases "$num_bases"
     --runThreadN "$threads"
+    "${tmpdir_parameters[@]}"
     "${extra_parameters[@]}"
 )
 
