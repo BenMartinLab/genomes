@@ -24,7 +24,7 @@ if [[ "$(basename "$script_path")" == "slurm_script" && -n "${SLURM_JOB_ID:-}" ]
         | awk -F= '/Command=/ {print $2; exit}')"
 fi
 script_name="$(basename "$script_path")"
-script_dir="$(dirname "$script_path")"
+script_dir="$(dirname "$(realpath "$script_path")")"
 
 ###############################################################################
 # Help text
@@ -214,6 +214,7 @@ END_OF_PARAMETER_LOG
 
 
 # Export for use with parallel.
+export -f log
 export -f kallisto_index
 export -f kallisto_cdna
 export -f kallisto_active_transcripts
@@ -246,7 +247,7 @@ parallel \
     --colsep " " \
     "${parallel_joblob[@]}" \
     "${parallel_resume[@]}" \
-    --env kallisto_index,kallisto_cdna,kallisto_active_transcripts,"$(printf "%s," "${parallel_env[@]}")" \
+    --env log,kallisto_index,kallisto_cdna,kallisto_active_transcripts,"$(printf "%s," "${parallel_env[@]}")" \
     "{1} {2} {3}" \
     << 'END_OF_JOBS'
 kallisto_cdna fruit_fly/dm6-ensembl-102 dm6
