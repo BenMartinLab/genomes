@@ -123,9 +123,49 @@ done
 # Nothing to do.
 
 ###############################################################################
-# Execution blocks for parallel
+# Number of threads per job
 ###############################################################################
 
+threads_per_job=$(((threads + jobs - 1) / jobs))
+
+###############################################################################
+# Logging + SLURM metadata + environment dump
+###############################################################################
+
+log_block << END_OF_SLURM_LOG
+------------------------------------------------------------
+$script_name started at: $(date)
+Host: $(hostname)
+User: $USER
+Script: $script_name
+
+SLURM metadata:
+  Job ID:        ${SLURM_JOB_ID:-N/A}
+  Array Task ID: ${SLURM_ARRAY_TASK_ID:-N/A}
+  CPUs:          ${SLURM_CPUS_PER_TASK:-N/A}
+  Node:          ${SLURM_NODELIST:-N/A}
+END_OF_SLURM_LOG
+if [[ ${debug:-} == true ]]; then
+    log "Environment dump:"
+    log "$(env | sort)"
+fi
+log_block << END_OF_PARAMETER_LOG
+------------------------------------------------------------
+
+Job log:         $joblog
+Threads:         $threads
+Threads per job: $threads_per_job
+Jobs:            $jobs
+Dry-run:         $dry_run
+
+
+END_OF_PARAMETER_LOG
+
+###############################################################################
+# Execute command
+###############################################################################
+
+# Execution blocks for parallel.
 kallisto_index() {
     local _directory="$1"
     local _genome="$2"
@@ -173,46 +213,6 @@ kallisto_active_transcripts() {
     kallisto_index "$_directory" "${_genome}-active-transcripts"
 }
 
-###############################################################################
-# Number of threads per job
-###############################################################################
-
-threads_per_job=$(((threads + jobs - 1) / jobs))
-
-###############################################################################
-# Logging + SLURM metadata + environment dump
-###############################################################################
-
-log_block << END_OF_SLURM_LOG
-------------------------------------------------------------
-$script_name started at: $(date)
-Host: $(hostname)
-User: $USER
-Script: $script_name
-
-SLURM metadata:
-  Job ID:        ${SLURM_JOB_ID:-N/A}
-  Array Task ID: ${SLURM_ARRAY_TASK_ID:-N/A}
-  CPUs:          ${SLURM_CPUS_PER_TASK:-N/A}
-  Node:          ${SLURM_NODELIST:-N/A}
-END_OF_SLURM_LOG
-if [[ ${debug:-} == true ]]; then
-    log "Environment dump:"
-    log "$(env | sort)"
-fi
-log_block << END_OF_PARAMETER_LOG
-------------------------------------------------------------
-
-Job log:         $joblog
-Threads:         $threads
-Threads per job: $threads_per_job
-Jobs:            $jobs
-Dry-run:         $dry_run
-
-
-END_OF_PARAMETER_LOG
-
-
 # Export for use with parallel.
 export -f log
 export -f kallisto_index
@@ -225,10 +225,7 @@ parallel_env=(
 )
 export "${parallel_env[@]}"
 
-###############################################################################
-# Execute command
-###############################################################################
-
+# Run jobs using parallel.
 parallel_joblob=(--joblog "$joblog")
 parallel_resume=()
 parallel_results=(--results kallisto-index-all-logs)

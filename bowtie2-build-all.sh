@@ -123,39 +123,6 @@ done
 # Nothing to do.
 
 ###############################################################################
-# Execution blocks for parallel
-###############################################################################
-
-bowtie2_build() {
-    local _directory="$1"
-    local _genome="$2"
-    _directory="${script_dir}/${_directory}"
-
-    cd_cmd=(
-        cd "$_directory"
-    )
-    cmd=(
-        "${script_dir}/bowtie2-build.sh"
-        --threads "$threads_per_job"
-        "$_genome.fa"
-        "bowtie2/$_genome"
-    )
-
-    log "Commands:"
-    log "  ${cd_cmd[*]}"
-    log "  ${cmd[*]}"
-    log
-
-    if [[ "$dry_run" == true ]]; then
-        return
-    fi
-
-    "${cd_cmd[@]}"
-    mkdir -p bowtie2
-    "${cmd[@]}"
-}
-
-###############################################################################
 # Number of threads per job
 ###############################################################################
 
@@ -194,6 +161,39 @@ Dry-run:         $dry_run
 
 END_OF_PARAMETER_LOG
 
+###############################################################################
+# Execute command
+###############################################################################
+
+# Execution block for parallel.
+bowtie2_build() {
+    local _directory="$1"
+    local _genome="$2"
+    _directory="${script_dir}/${_directory}"
+
+    cd_cmd=(
+        cd "$_directory"
+    )
+    cmd=(
+        "${script_dir}/bowtie2-build.sh"
+        --threads "$threads_per_job"
+        "$_genome.fa"
+        "bowtie2/$_genome"
+    )
+
+    log "Commands:"
+    log "  ${cd_cmd[*]}"
+    log "  ${cmd[*]}"
+    log
+
+    if [[ "$dry_run" == true ]]; then
+        return
+    fi
+
+    "${cd_cmd[@]}"
+    mkdir -p bowtie2
+    "${cmd[@]}"
+}
 
 # Export for use with parallel.
 export -f log
@@ -205,10 +205,7 @@ parallel_env=(
 )
 export "${parallel_env[@]}"
 
-###############################################################################
-# Execute command
-###############################################################################
-
+# Run jobs using parallel.
 parallel_joblob=(--joblog "$joblog")
 parallel_resume=()
 parallel_results=(--results bowtie2-build-all-logs)

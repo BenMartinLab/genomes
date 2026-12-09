@@ -148,6 +148,7 @@ END_OF_PARAMETER_LOG
 # Execute command
 ###############################################################################
 
+# Execution block for parallel.
 create_proseq_files() {
     local _directory="$1"
     local _genome="$2"

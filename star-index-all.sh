@@ -154,6 +154,7 @@ get_job_state() {
         awk -F'|' -v id="$job_id" '$1 == id {print $2; exit}'
 }
 
+# Execution block.
 star_index() {
     local _directory="$1"
     local _genome="$2"
@@ -193,9 +194,7 @@ if ! [[ "$dry_run" == true ]]; then
 fi
 
 if ! [[ -f "$jobs_file" ]]; then
-###############################################################################
-# Launch jobs and create jobs file
-###############################################################################
+    # Launch jobs and create jobs file
     if ! [[ "$dry_run" == true ]]; then
         printf "job_id\tgenome_dir\tgenome\tmem\n" > "$jobs_file"
     fi
@@ -206,9 +205,7 @@ if ! [[ -f "$jobs_file" ]]; then
         fi
     done < <(tail -n +2 "${script_dir}/star-index-all.tsv")
 else
-###############################################################################
-# Check previous jobs or relaunch failed jobs
-###############################################################################
+    # Check previous jobs or relaunch failed jobs
     rm -f "${jobs_file}.tmp"
     if [[ "$relaunch" == true ]]; then
         printf "job_id\tgenome_dir\tgenome\tmem\n" > "${jobs_file}.tmp"
