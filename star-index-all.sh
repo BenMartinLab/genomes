@@ -203,7 +203,7 @@ if ! [[ -f "$jobs_file" ]]; then
         if ! [[ "$dry_run" == true ]]; then
             printf "%s\t%s\t%s\t%s\n" "$job_id" "$genome_dir" "$genome" "$mem" >> "$jobs_file"
         fi
-    done < <(tail -n +2 "${script_dir}/star-index-all.tsv")
+    done < <(tail -n +2 "${script_dir}/all-genomes.tsv")
 else
     # Check previous jobs or relaunch failed jobs
     rm -f "${jobs_file}.tmp"

@@ -220,23 +220,12 @@ fi
 parallel \
     --jobs "$jobs" \
     "${parallel_results[@]}" \
-    --colsep " " \
+    --colsep "\t" \
     "${parallel_joblob[@]}" \
     "${parallel_resume[@]}" \
     --env log,bowtie2_build,"$(printf "%s," "${parallel_env[@]}")" \
-    "{1} {2} {3}" \
-    << 'END_OF_JOBS'
-bowtie2_build fruit_fly/dm6-ensembl-102 dm6
-bowtie2_build fruit_fly/dm6-ensembl-115 dm6
-bowtie2_build fruit_fly/dm6-spike-sacCer3-ensembl-115 dm6-spike-sacCer3
-bowtie2_build human/hg38-ensembl-115 hg38
-bowtie2_build human/hg38-ribosomal-dna hg38
-bowtie2_build human/hg38-spike-dm6-ensembl-115 hg38-spike-dm6
-bowtie2_build human/hg38-spike-dm6-ribosomal-dna hg38-spike-dm6
-bowtie2_build mouse/mm10-ensembl-102 mm10
-bowtie2_build mouse/mm10-spike-dm6-ensembl-102 mm10-spike-dm6
-bowtie2_build yeast/sacCer3-ensembl-115 sacCer3
-END_OF_JOBS
+    "bowtie2_build {1} {2}" \
+    < <(awk -F '\t' -v OFS='\t' 'NR > 1 {print $1,$2}' "${script_dir}/all-genomes.tsv")
 log
 log
 

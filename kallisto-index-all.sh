@@ -246,26 +246,12 @@ parallel \
     "${parallel_resume[@]}" \
     --env log,kallisto_index,kallisto_cdna,kallisto_active_transcripts,"$(printf "%s," "${parallel_env[@]}")" \
     "{1} {2} {3}" \
-    << 'END_OF_JOBS'
-kallisto_cdna fruit_fly/dm6-ensembl-102 dm6
-kallisto_cdna fruit_fly/dm6-ensembl-115 dm6
-kallisto_cdna fruit_fly/dm6-spike-sacCer3-ensembl-115 dm6-spike-sacCer3
-kallisto_cdna human/hg38-ensembl-115 hg38
-kallisto_cdna human/hg38-spike-dm6-ensembl-115 hg38-spike-dm6
-kallisto_cdna mouse/mm10-ensembl-102 mm10
-kallisto_cdna mouse/mm10-spike-dm6-ensembl-102 mm10-spike-dm6
-kallisto_cdna yeast/sacCer3-ensembl-115 sacCer3
-kallisto_active_transcripts fruit_fly/dm6-ensembl-102 dm6
-kallisto_active_transcripts fruit_fly/dm6-ensembl-115 dm6
-kallisto_active_transcripts fruit_fly/dm6-spike-sacCer3-ensembl-115 dm6-spike-sacCer3
-kallisto_active_transcripts human/hg38-ensembl-115 hg38
-kallisto_active_transcripts human/hg38-ribosomal-dna hg38
-kallisto_active_transcripts human/hg38-spike-dm6-ensembl-115 hg38-spike-dm6
-kallisto_active_transcripts human/hg38-spike-dm6-ribosomal-dna hg38-spike-dm6
-kallisto_active_transcripts mouse/mm10-ensembl-102 mm10
-kallisto_active_transcripts mouse/mm10-spike-dm6-ensembl-102 mm10-spike-dm6
-kallisto_active_transcripts yeast/sacCer3-ensembl-115 sacCer3
-END_OF_JOBS
+    < <(awk -F '\t' -v OFS='\t' \
+        'NR > 1 {
+            print "kallisto_active_transcripts",$1,$2;
+            if ($1 !~ /-ribosomal-dna/) {print "kallisto_cdna",$1,$2}
+        }' \
+        "${script_dir}/all-genomes.tsv")
 log
 log
 

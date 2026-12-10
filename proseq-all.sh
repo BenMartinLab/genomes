@@ -230,7 +230,7 @@ parallel \
     "${parallel_resume[@]}" \
     --env log,create_proseq_files,"$(printf "%s," "${parallel_env[@]}")" \
     "create_proseq_files {1} {2}" \
-    < <(awk -F '\t' -v OFS='\t' 'NR > 1 {print $1,$2}' "${script_dir}/star-index-all.tsv")
+    < <(awk -F '\t' -v OFS='\t' 'NR > 1 {print $1,$2}' "${script_dir}/all-genomes.tsv")
 log
 log
 
