@@ -22,7 +22,8 @@
       2. [STAR](#STAR)
       3. [Kallisto](#kallisto)
 8. [Creating pipeline specific files](#Creating-pipeline-specific-files)
-   1. [PRO-seq](#PRO-seq)
+   1. [PRO-seq](#pro-seq)
+   2. [Creating PRO-seq files for a single genome](#creating-pro-seq-files-for-a-single-genome)
       1. [Create TSS list from GTF](#Create-TSS-list-from-GTF)
       2. [Create transcript list from GTF](#Create-transcript-list-from-GTF)
 
